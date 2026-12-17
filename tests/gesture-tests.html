@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Gesture tests</title><pre id="out"></pre><script type="module">
+import {GestureEngine,normalizedDistance} from '../js/gestures.js';
+const lines=[];const test=(n,f)=>{try{f();lines.push('PASS '+n)}catch(e){lines.push('FAIL '+n+': '+e.message)}};
+const eq=(a,b)=>{if(a!==b)throw Error(`${a} !== ${b}`)};
+test('normalizes distance by palm',()=>eq(normalizedDistance({x:0,y:0,z:0},{x:.2,y:0,z:0},.5),.4));
+test('walk has priority',()=>{const g=new GestureEngine();eq(g.update({walk:.2,right:.2,left:.2}),'WALK')});
+test('right pinch',()=>{const g=new GestureEngine();eq(g.update({walk:1,right:.2,left:1}),'RIGHT')});
+test('left pinch',()=>{const g=new GestureEngine();eq(g.update({walk:1,right:1,left:.2}),'LEFT')});
+test('hysteresis holds until release threshold',()=>{const g=new GestureEngine();eq(g.update({walk:.3,right:1,left:1}),'WALK');eq(g.update({walk:.4,right:1,left:1}),'WALK');eq(g.update({walk:.5,right:1,left:1}),'STOP')});
+test('lost hand stops',()=>{const g=new GestureEngine();eq(g.stop(),'STOP')});
+document.querySelector('#out').textContent=lines.join('\n');
+</script>
